@@ -3,8 +3,100 @@
 #include <gtest/gtest.h>
 #include <gmock/gmock.h>
 
+#include <string_view>
 #include <string>
 #include <limits>
+#include <cmath>
+#include <exception>
+#include <stdexcept>
+
+
+namespace {
+	template <typename TypeParam>
+	void testArithmeticErrorInvalid() {
+		EXPECT_THROW(NAS2D::stringTo<TypeParam>(""), std::invalid_argument);
+		EXPECT_THROW(NAS2D::stringTo<TypeParam>("NonArithmeticInput"), std::invalid_argument);
+	}
+
+	template <typename TypeParam>
+	void testArithmeticErrorOverflowTight() {
+		using Limits = std::numeric_limits<TypeParam>;
+
+		using SubtractionType = decltype(Limits::min() - 1);
+		using AdditionType = decltype(Limits::max() + 1);
+
+		if constexpr (Limits::is_signed && std::numeric_limits<SubtractionType>::min() < Limits::min()) {
+			EXPECT_THROW(NAS2D::stringTo<TypeParam>(std::to_string(Limits::min() - 1)), std::out_of_range);
+		}
+		if constexpr (std::numeric_limits<AdditionType>::max() > Limits::max()) {
+			EXPECT_THROW(NAS2D::stringTo<TypeParam>(std::to_string(Limits::max() + 1)), std::out_of_range);
+		}
+	}
+
+	template <typename TypeParam>
+	void testArithmeticErrorOverflowLoose() {
+		using Limits = std::numeric_limits<TypeParam>;
+
+		if constexpr (Limits::is_signed) {
+			// Rather than increment a value and deal with potential overflow, we add an extra digit
+			const auto overflowString = std::to_string(Limits::min()) + "9";
+			EXPECT_THROW(NAS2D::stringTo<TypeParam>(overflowString), std::out_of_range);
+		}
+
+		{
+			// Rather than increment a value and deal with potential overflow, we add an extra digit
+			const auto overflowString = std::to_string(Limits::max()) + "9";
+			EXPECT_THROW(NAS2D::stringTo<TypeParam>(overflowString), std::out_of_range);
+		}
+	}
+
+	template <typename TypeParam>
+	void testArithmeticErrorOverflow() {
+		testArithmeticErrorOverflowTight<TypeParam>();
+		testArithmeticErrorOverflowLoose<TypeParam>();
+	}
+
+	template <typename TypeParam>
+	void testIntegerUnsigned() {
+		EXPECT_EQ(TypeParam{0}, NAS2D::stringTo<TypeParam>("0"));
+		EXPECT_EQ(TypeParam{1}, NAS2D::stringTo<TypeParam>("1"));
+
+		EXPECT_EQ(TypeParam{0}, NAS2D::stringTo<TypeParam>(std::string_view{"0"}));
+		EXPECT_EQ(TypeParam{1}, NAS2D::stringTo<TypeParam>(std::string_view{"1"}));
+	}
+
+	template <typename TypeParam>
+	void testIntegerSigned() {
+		EXPECT_EQ(TypeParam{-1}, NAS2D::stringTo<TypeParam>("-1"));
+		EXPECT_EQ(TypeParam{0}, NAS2D::stringTo<TypeParam>("0"));
+		EXPECT_EQ(TypeParam{1}, NAS2D::stringTo<TypeParam>("1"));
+
+		EXPECT_EQ(TypeParam{-1}, NAS2D::stringTo<TypeParam>(std::string_view{"-1"}));
+		EXPECT_EQ(TypeParam{0}, NAS2D::stringTo<TypeParam>(std::string_view{"0"}));
+		EXPECT_EQ(TypeParam{1}, NAS2D::stringTo<TypeParam>(std::string_view{"1"}));
+	}
+
+	template <typename TypeParam>
+	void testFloatingPoint() {
+		EXPECT_TRUE(std::signbit(NAS2D::stringTo<TypeParam>("-0.0")));
+
+		EXPECT_EQ(TypeParam{-1.0L}, NAS2D::stringTo<TypeParam>("-1.0"));
+		EXPECT_EQ(TypeParam{-0.5L}, NAS2D::stringTo<TypeParam>("-0.5"));
+		EXPECT_EQ(TypeParam{-0.0L}, NAS2D::stringTo<TypeParam>("-0.0"));
+
+		EXPECT_EQ(TypeParam{0.0L}, NAS2D::stringTo<TypeParam>("0.0"));
+		EXPECT_EQ(TypeParam{0.5L}, NAS2D::stringTo<TypeParam>("0.5"));
+		EXPECT_EQ(TypeParam{1.0L}, NAS2D::stringTo<TypeParam>("1.0"));
+
+		EXPECT_EQ(TypeParam{-1.0L}, NAS2D::stringTo<TypeParam>(std::string_view{"-1.0"}));
+		EXPECT_EQ(TypeParam{-0.5L}, NAS2D::stringTo<TypeParam>(std::string_view{"-0.5"}));
+		EXPECT_EQ(TypeParam{-0.0L}, NAS2D::stringTo<TypeParam>(std::string_view{"-0.0"}));
+
+		EXPECT_EQ(TypeParam{0.0L}, NAS2D::stringTo<TypeParam>(std::string_view{"0.0"}));
+		EXPECT_EQ(TypeParam{0.5L}, NAS2D::stringTo<TypeParam>(std::string_view{"0.5"}));
+		EXPECT_EQ(TypeParam{1.0L}, NAS2D::stringTo<TypeParam>(std::string_view{"1.0"}));
+	}
+}
 
 
 TEST(StringTo, stringView) {
@@ -24,6 +116,7 @@ TEST(StringTo, string) {
 	EXPECT_EQ("SomeStringValue", NAS2D::stringTo<std::string>(std::string{"SomeStringValue"}));
 }
 
+
 TEST(StringTo, booleanErrorInvalid) {
 	EXPECT_THROW(NAS2D::stringTo<bool>(""), std::invalid_argument);
 	EXPECT_THROW(NAS2D::stringTo<bool>("random text"), std::invalid_argument);
@@ -41,24 +134,61 @@ TEST(StringTo, boolean) {
 	EXPECT_EQ(true, NAS2D::stringTo<bool>(std::string_view{"1"}));
 }
 
-TEST(StringTo, integerCharErrorInvalid) {
-	EXPECT_THROW(NAS2D::stringTo<char>(""), std::invalid_argument);
+
+TEST(StringTo, integerErrorInvalidChar) {
+	testArithmeticErrorInvalid<char>();
 }
 
-TEST(StringTo, integerShortErrorInvalid) {
-	EXPECT_THROW(NAS2D::stringTo<short>(""), std::invalid_argument);
+TEST(StringTo, integerUnsignedErrorInvalidChar) {
+	testArithmeticErrorInvalid<unsigned char>();
 }
 
-TEST(StringTo, integerIntErrorInvalid) {
-	EXPECT_THROW(NAS2D::stringTo<int>(""), std::invalid_argument);
+TEST(StringTo, integerUnsignedErrorInvalidShort) {
+	testArithmeticErrorInvalid<unsigned short>();
 }
 
-TEST(StringTo, integerLongErrorInvalid) {
-	EXPECT_THROW(NAS2D::stringTo<long>(""), std::invalid_argument);
+TEST(StringTo, integerUnsignedErrorInvalidInt) {
+	testArithmeticErrorInvalid<unsigned int>();
 }
 
-TEST(StringTo, integerLongLongErrorInvalid) {
-	EXPECT_THROW(NAS2D::stringTo<long long>(""), std::invalid_argument);
+TEST(StringTo, integerUnsignedErrorInvalidLong) {
+	testArithmeticErrorInvalid<unsigned long>();
+}
+
+TEST(StringTo, integerUnsignedErrorInvalidLongLong) {
+	testArithmeticErrorInvalid<unsigned long long>();
+}
+
+TEST(StringTo, integerSignedErrorInvalidChar) {
+	testArithmeticErrorInvalid<signed char>();
+}
+
+TEST(StringTo, integerSignedErrorInvalidShort) {
+	testArithmeticErrorInvalid<short>();
+}
+
+TEST(StringTo, integerSignedErrorInvalidInt) {
+	testArithmeticErrorInvalid<int>();
+}
+
+TEST(StringTo, integerSignedErrorInvalidLong) {
+	testArithmeticErrorInvalid<long>();
+}
+
+TEST(StringTo, integerSignedErrorInvalidLongLong) {
+	testArithmeticErrorInvalid<long long>();
+}
+
+TEST(StringTo, floatingPointErrorInvalidFloat) {
+	testArithmeticErrorInvalid<float>();
+}
+
+TEST(StringTo, floatingPointErrorInvalidDouble) {
+	testArithmeticErrorInvalid<double>();
+}
+
+TEST(StringTo, floatingPointErrorInvalidLongDouble) {
+	testArithmeticErrorInvalid<long double>();
 }
 
 
@@ -91,141 +221,111 @@ TEST(StringTo, integerCharErrorOutOfRangeNegative) {
 	}
 }
 
-TEST(StringTo, integerCharErrorOutOfRange) {
-	EXPECT_THROW(NAS2D::stringTo<char>(std::to_string(std::numeric_limits<char>::max() + 1)), std::out_of_range);
+TEST(StringTo, integerErrorOutOfRangeChar) {
+	testArithmeticErrorOverflow<char>();
 }
 
-TEST(StringTo, integerShortErrorOutOfRange) {
-	EXPECT_THROW(NAS2D::stringTo<short>(std::to_string(std::numeric_limits<short>::min() - 1)), std::out_of_range);
-	EXPECT_THROW(NAS2D::stringTo<short>(std::to_string(std::numeric_limits<short>::max() + 1)), std::out_of_range);
+TEST(StringTo, integerErrorOutOfRangeUnsignedChar) {
+	testArithmeticErrorOverflow<unsigned char>();
 }
+
+TEST(StringTo, integerErrorOutOfRangeUnsignedShort) {
+	testArithmeticErrorOverflow<unsigned short>();
+}
+
+TEST(StringTo, integerErrorOutOfRangeUnsignedInt) {
+	testArithmeticErrorOverflow<unsigned int>();
+}
+
+TEST(StringTo, integerErrorOutOfRangeUnsignedLong) {
+	testArithmeticErrorOverflow<unsigned long>();
+}
+
+TEST(StringTo, integerErrorOutOfRangeUnsignedLongLong) {
+	testArithmeticErrorOverflow<unsigned long long>();
+}
+
+TEST(StringTo, integerErrorOutOfRangeSignedChar) {
+	testArithmeticErrorOverflow<signed char>();
+}
+
+TEST(StringTo, integerErrorOutOfRangeSignedShort) {
+	testArithmeticErrorOverflow<short>();
+}
+
+TEST(StringTo, integerErrorOutOfRangeSignedInt) {
+	testArithmeticErrorOverflow<int>();
+}
+
+TEST(StringTo, integerErrorOutOfRangeSignedLong) {
+	testArithmeticErrorOverflow<long>();
+}
+
+TEST(StringTo, integerErrorOutOfRangeSignedLongLong) {
+	testArithmeticErrorOverflow<long long>();
+}
+
 
 TEST(StringTo, integerChar) {
-	EXPECT_EQ(char{0}, NAS2D::stringTo<char>("0"));
-
-	EXPECT_EQ(char{0}, NAS2D::stringTo<char>(std::string_view{"0"}));
+	using TypeParam = char;
+	if constexpr (std::numeric_limits<TypeParam>::is_signed) {
+		testIntegerSigned<TypeParam>();
+	} else {
+		testIntegerUnsigned<TypeParam>();
+	}
 }
 
 
-TEST(StringTo, integerCharUnsigned) {
-	using unsignedChar = unsigned char;
-	EXPECT_EQ(unsignedChar{0}, NAS2D::stringTo<unsignedChar>("0"));
-
-	EXPECT_EQ(unsignedChar{0}, NAS2D::stringTo<unsignedChar>(std::string_view{"0"}));
+TEST(StringTo, integerUnsignedChar) {
+	testIntegerUnsigned<unsigned char>();
 }
 
-TEST(StringTo, integerShortUnsigned) {
-	using unsignedShort = unsigned short;
-	EXPECT_EQ(unsignedShort{0}, NAS2D::stringTo<unsignedShort>("0"));
-
-	EXPECT_EQ(unsignedShort{0}, NAS2D::stringTo<unsignedShort>(std::string_view{"0"}));
+TEST(StringTo, integerUnsignedShort) {
+	testIntegerUnsigned<unsigned short>();
 }
 
-TEST(StringTo, integerIntUnsigned) {
-	using unsignedInt = unsigned int;
-	EXPECT_EQ(unsignedInt{0}, NAS2D::stringTo<unsignedInt>("0"));
-
-	EXPECT_EQ(unsignedInt{0}, NAS2D::stringTo<unsignedInt>(std::string_view{"0"}));
+TEST(StringTo, integerUnsignedInt) {
+	testIntegerUnsigned<unsigned int>();
 }
 
-TEST(StringTo, integerLongUnsigned) {
-	using unsignedLong = unsigned long;
-	EXPECT_EQ(unsignedLong{0}, NAS2D::stringTo<unsignedLong>("0"));
-
-	EXPECT_EQ(unsignedLong{0}, NAS2D::stringTo<unsignedLong>(std::string_view{"0"}));
+TEST(StringTo, integerUnsignedLong) {
+	testIntegerUnsigned<unsigned long>();
 }
 
-TEST(StringTo, integerLongLongUnsigned) {
-	using unsignedLongLong = unsigned long long;
-	EXPECT_EQ(unsignedLongLong{0}, NAS2D::stringTo<unsignedLongLong>("0"));
-
-	EXPECT_EQ(unsignedLongLong{0}, NAS2D::stringTo<unsignedLongLong>(std::string_view{"0"}));
+TEST(StringTo, integerUnsignedLongLong) {
+	testIntegerUnsigned<unsigned long long>();
 }
 
 
-TEST(StringTo, integerCharSigned) {
-	using signedChar = signed char;
-	EXPECT_EQ(signedChar{-1}, NAS2D::stringTo<signedChar>("-1"));
-	EXPECT_EQ(signedChar{0}, NAS2D::stringTo<signedChar>("0"));
-
-	EXPECT_EQ(signedChar{-1}, NAS2D::stringTo<signedChar>(std::string_view{"-1"}));
-	EXPECT_EQ(signedChar{0}, NAS2D::stringTo<signedChar>(std::string_view{"0"}));
+TEST(StringTo, integerSignedChar) {
+	testIntegerSigned<signed char>();
 }
 
-TEST(StringTo, integerShort) {
-	EXPECT_EQ(short{-1}, NAS2D::stringTo<short>("-1"));
-	EXPECT_EQ(short{0}, NAS2D::stringTo<short>("0"));
-
-	EXPECT_EQ(short{-1}, NAS2D::stringTo<short>(std::string_view{"-1"}));
-	EXPECT_EQ(short{0}, NAS2D::stringTo<short>(std::string_view{"0"}));
+TEST(StringTo, integerSignedShort) {
+	testIntegerSigned<short>();
 }
 
-TEST(StringTo, integerInt) {
-	EXPECT_EQ(int{-1}, NAS2D::stringTo<int>("-1"));
-	EXPECT_EQ(int{0}, NAS2D::stringTo<int>("0"));
-
-	EXPECT_EQ(int{-1}, NAS2D::stringTo<int>(std::string_view{"-1"}));
-	EXPECT_EQ(int{0}, NAS2D::stringTo<int>(std::string_view{"0"}));
+TEST(StringTo, integerSignedInt) {
+	testIntegerSigned<int>();
 }
 
-TEST(StringTo, integerLong) {
-	EXPECT_EQ(long{-1}, NAS2D::stringTo<long>("-1"));
-	EXPECT_EQ(long{0}, NAS2D::stringTo<long>("0"));
-
-	EXPECT_EQ(long{-1}, NAS2D::stringTo<long>(std::string_view{"-1"}));
-	EXPECT_EQ(long{0}, NAS2D::stringTo<long>(std::string_view{"0"}));
+TEST(StringTo, integerSignedLong) {
+	testIntegerSigned<long>();
 }
 
-TEST(StringTo, integerLongLong) {
-	using longLong = long long;
-	EXPECT_EQ(longLong{-1}, NAS2D::stringTo<longLong>("-1"));
-	EXPECT_EQ(longLong{0}, NAS2D::stringTo<longLong>("0"));
-
-	EXPECT_EQ(longLong{-1}, NAS2D::stringTo<longLong>(std::string_view{"-1"}));
-	EXPECT_EQ(longLong{0}, NAS2D::stringTo<longLong>(std::string_view{"0"}));
-}
-
-
-TEST(StringTo, floatingPointFloatErrorInvalid) {
-	EXPECT_THROW(NAS2D::stringTo<float>(""), std::invalid_argument);
-}
-
-TEST(StringTo, floatingPointDoubleErrorInvalid) {
-	EXPECT_THROW(NAS2D::stringTo<double>(""), std::invalid_argument);
-}
-
-TEST(StringTo, floatingPointLongDoubleErrorInvalid) {
-	EXPECT_THROW(NAS2D::stringTo<long double>(""), std::invalid_argument);
+TEST(StringTo, integerSignedLongLong) {
+	testIntegerSigned<long long>();
 }
 
 
 TEST(StringTo, floatingPointFloat) {
-	EXPECT_EQ(0.0f, NAS2D::stringTo<float>("0.0"));
-	EXPECT_EQ(0.5f, NAS2D::stringTo<float>("0.5"));
-	EXPECT_EQ(1.0f, NAS2D::stringTo<float>("1.0"));
-
-	EXPECT_EQ(0.0f, NAS2D::stringTo<float>(std::string_view{"0.0"}));
-	EXPECT_EQ(0.5f, NAS2D::stringTo<float>(std::string_view{"0.5"}));
-	EXPECT_EQ(1.0f, NAS2D::stringTo<float>(std::string_view{"1.0"}));
+	testFloatingPoint<float>();
 }
 
 TEST(StringTo, floatingPointDouble) {
-	EXPECT_EQ(0.0, NAS2D::stringTo<double>("0.0"));
-	EXPECT_EQ(0.5, NAS2D::stringTo<double>("0.5"));
-	EXPECT_EQ(1.0, NAS2D::stringTo<double>("1.0"));
-
-	EXPECT_EQ(0.0, NAS2D::stringTo<double>(std::string_view{"0.0"}));
-	EXPECT_EQ(0.5, NAS2D::stringTo<double>(std::string_view{"0.5"}));
-	EXPECT_EQ(1.0, NAS2D::stringTo<double>(std::string_view{"1.0"}));
+	testFloatingPoint<double>();
 }
 
 TEST(StringTo, floatingPointLongDouble) {
-	EXPECT_EQ(0.0l, NAS2D::stringTo<long double>("0.0"));
-	EXPECT_EQ(0.5l, NAS2D::stringTo<long double>("0.5"));
-	EXPECT_EQ(1.0l, NAS2D::stringTo<long double>("1.0"));
-
-	// This may create a temporary `std::string` object on some platforms
-	EXPECT_EQ(0.0l, NAS2D::stringTo<long double>(std::string_view{"0.0"}));
-	EXPECT_EQ(0.5l, NAS2D::stringTo<long double>(std::string_view{"0.5"}));
-	EXPECT_EQ(1.0l, NAS2D::stringTo<long double>(std::string_view{"1.0"}));
+	testFloatingPoint<long double>();
 }

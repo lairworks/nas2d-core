@@ -14,9 +14,7 @@
 using namespace NAS2D;
 
 
-Mixer::~Mixer()
-{
-}
+Mixer::~Mixer() = default;
 
 
 void Mixer::playMusic(const Music& music)

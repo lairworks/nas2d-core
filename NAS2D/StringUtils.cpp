@@ -61,7 +61,7 @@ namespace NAS2D
 		for (std::size_t begin = 0, current = 0; current <= length; begin = ++current)
 		{
 			while (current < length && string[current] != delimiter) { ++current; }
-			result.push_back(std::string(string, begin, current - begin));
+			result.emplace_back(string, begin, current - begin);
 		}
 
 		return result;
@@ -74,10 +74,7 @@ namespace NAS2D
 		{
 			return std::make_pair(string, std::string{});
 		}
-		else
-		{
-			return std::make_pair(string.substr(0, delimiterLocation), string.substr(delimiterLocation + 1));
-		}
+		return std::make_pair(string.substr(0, delimiterLocation), string.substr(delimiterLocation + 1));
 	}
 
 	std::pair<std::string, std::string> splitOnLast(const std::string& string, char delimiter)
@@ -87,10 +84,7 @@ namespace NAS2D
 		{
 			return std::make_pair(std::string{}, string);
 		}
-		else
-		{
-			return std::make_pair(string.substr(0, delimiterLocation), string.substr(delimiterLocation + 1));
-		}
+		return std::make_pair(string.substr(0, delimiterLocation), string.substr(delimiterLocation + 1));
 	}
 
 	std::string join(const std::vector<std::string>& strings, std::string_view delimiter)

@@ -29,7 +29,7 @@ gccTARGET_OS := $(defaultTARGET_OS)
 
 clangCXX := clang++
 clangWarnNotInterested := -Wno-c++98-compat-pedantic -Wno-pre-c++17-compat
-clangWarnAllowed := -Wno-padded -Wno-cast-function-type-strict
+clangWarnAllowed := -Wno-padded
 clangWarnKnown := -Wno-unsafe-buffer-usage -Wno-global-constructors -Wno-exit-time-destructors -Wno-unused-member-function
 clangWarnShow := -Weverything $(clangWarnNotInterested)
 clangWarnFlags := $(clangWarnShow) $(clangWarnAllowed) $(clangWarnKnown)

@@ -62,7 +62,7 @@ WindowsRunSuffixUnitTest := --gtest_color=yes > >(cat)
 DarwinIncludeSearchFlags = -isystem$(shell brew --prefix)/include
 
 IncludeSearchFlags := $($(TARGET_OS)IncludeSearchFlags)
-SpecialPreprocessorFlags := $($(TARGET_OS)SpecialPreprocessorFlags)
+SpecialPreprocessorFlags := -DGLEW_NO_GLU $($(TARGET_OS)SpecialPreprocessorFlags)
 SpecialWarnFlags := $($(TARGET_OS)SpecialWarnFlags)
 ExeSuffix := $($(TARGET_OS)ExeSuffix)
 RunPrefix := $($(TARGET_OS)RunPrefix)

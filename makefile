@@ -82,7 +82,7 @@ OUTPUT_LINK := $(BINDIR)/libnas2d.a
 SRCS := $(shell find $(SRCDIR) -name '*.cpp')
 OBJS := $(patsubst $(SRCDIR)/%.cpp,$(INTDIR)/%.o,$(SRCS))
 
-PkgConfigPackages := sdl2
+PkgConfigPackages := sdl2 glew
 IncludeSearchFlags := $(shell type $(PkgConfig) >/dev/null 2>&1 && $(PkgConfig) --cflags-only-I $(PkgConfigPackages)) $(IncludeSearchFlags)
 LibrarySearchFlags := $(shell type $(PkgConfig) >/dev/null 2>&1 && $(PkgConfig) --libs-only-L $(PkgConfigPackages))
 

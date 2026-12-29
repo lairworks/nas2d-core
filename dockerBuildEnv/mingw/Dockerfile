@@ -80,7 +80,7 @@ ARG glewVersion=2.3.1
 ADD --link --unpack=true https://github.com/nigels-com/glew/releases/download/glew-${glewVersion}/glew-${glewVersion}.tgz /glew-package
 
 RUN make --directory /glew-package/glew-${glewVersion}/ SYSTEM=linux-mingw64
-RUN make --directory /glew-package/glew-${glewVersion}/ SYSTEM=linux-mingw64 DESTDIR=/glew install
+RUN make --directory /glew-package/glew-${glewVersion}/ SYSTEM=linux-mingw64 GLEW_NO_GLU=-DGLEW_NO_GLU DESTDIR=/glew install
 
 
 # ----

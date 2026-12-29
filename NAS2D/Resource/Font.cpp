@@ -16,7 +16,7 @@
 #include "../Math/PointInRectangleRange.h"
 
 #if defined(__XCODE_BUILD__)
-#include <GLEW/GLEW.h>
+#include <GLEW/glew.h>
 #include <SDL2_image/SDL_image.h>
 #include <SDL2_ttf/SDL_ttf.h>
 #else

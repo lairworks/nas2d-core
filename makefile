@@ -62,7 +62,7 @@ WindowsRunSuffixUnitTest := --gtest_color=yes > >(cat)
 DarwinIncludeSearchFlags = -isystem$(shell brew --prefix)/include
 
 IncludeSearchFlags := $($(TARGET_OS)IncludeSearchFlags)
-SpecialPreprocessorFlags := $($(TARGET_OS)SpecialPreprocessorFlags)
+SpecialPreprocessorFlags := -DGLEW_NO_GLU $($(TARGET_OS)SpecialPreprocessorFlags)
 SpecialWarnFlags := $($(TARGET_OS)SpecialWarnFlags)
 ExeSuffix := $($(TARGET_OS)ExeSuffix)
 RunPrefix := $($(TARGET_OS)RunPrefix)
@@ -82,8 +82,9 @@ OUTPUT_LINK := $(BINDIR)/libnas2d.a
 SRCS := $(shell find $(SRCDIR) -name '*.cpp')
 OBJS := $(patsubst $(SRCDIR)/%.cpp,$(INTDIR)/%.o,$(SRCS))
 
-IncludeSearchFlags := $(shell type $(PkgConfig) >/dev/null 2>&1 && $(PkgConfig) --cflags-only-I sdl2) $(IncludeSearchFlags)
-LibrarySearchFlags := $(shell type $(PkgConfig) >/dev/null 2>&1 && $(PkgConfig) --libs-only-L sdl2)
+PkgConfigPackages := sdl2 glew
+IncludeSearchFlags := $(shell type $(PkgConfig) >/dev/null 2>&1 && $(PkgConfig) --cflags-only-I $(PkgConfigPackages)) $(IncludeSearchFlags)
+LibrarySearchFlags := $(shell type $(PkgConfig) >/dev/null 2>&1 && $(PkgConfig) --libs-only-L $(PkgConfigPackages))
 
 Linux_OpenGL_LIBS := -lGLEW -lGL
 Darwin_OpenGL_LIBS := -lGLEW -framework OpenGL

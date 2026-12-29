@@ -23,7 +23,7 @@
 #include <SDL2/SDL.h>
 
 #if defined(__XCODE_BUILD__)
-#include <GLEW/GLEW.h>
+#include <GLEW/glew.h>
 #include <SDL2_image/SDL_image.h>
 #else
 #include <GL/glew.h>

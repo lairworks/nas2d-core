@@ -59,9 +59,9 @@ WindowsExeSuffix := .exe
 WindowsRunPrefix := wine
 WindowsRunSuffixUnitTest := --gtest_color=yes > >(cat)
 
-DarwinIncludeSearchFlags = -isystem$(shell brew --prefix)/include
+DarwinIncludeSearchFlagsExtra = -isystem$(shell brew --prefix)/include
 
-IncludeSearchFlags := $($(TARGET_OS)IncludeSearchFlags)
+IncludeSearchFlagsExtra := $($(TARGET_OS)IncludeSearchFlagsExtra)
 SpecialPreprocessorFlags := -DGLEW_NO_GLU $($(TARGET_OS)SpecialPreprocessorFlags)
 SpecialWarnFlags := $($(TARGET_OS)SpecialWarnFlags)
 ExeSuffix := $($(TARGET_OS)ExeSuffix)
@@ -83,7 +83,7 @@ SRCS := $(shell find $(SRCDIR) -name '*.cpp')
 OBJS := $(patsubst $(SRCDIR)/%.cpp,$(INTDIR)/%.o,$(SRCS))
 
 PkgConfigPackages := sdl2 glew
-IncludeSearchFlags := $(shell type $(PkgConfig) >/dev/null 2>&1 && $(PkgConfig) --cflags-only-I $(PkgConfigPackages)) $(IncludeSearchFlags)
+IncludeSearchFlags := $(shell type $(PkgConfig) >/dev/null 2>&1 && $(PkgConfig) --cflags-only-I $(PkgConfigPackages)) $(IncludeSearchFlagsExtra)
 LibrarySearchFlags := $(shell type $(PkgConfig) >/dev/null 2>&1 && $(PkgConfig) --libs-only-L $(PkgConfigPackages))
 
 Linux_OpenGL_LIBS := -lGLEW -lGL

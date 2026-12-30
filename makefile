@@ -86,8 +86,8 @@ SRCS := $(shell find $(SRCDIR) -name '*.cpp')
 OBJS := $(patsubst $(SRCDIR)/%.cpp,$(INTDIR)/%.o,$(SRCS))
 
 PkgConfigPackages := sdl2 glew
-PkgConfigIncludeSearchFlags := $(shell type $(PkgConfig) >/dev/null 2>&1 && $(PkgConfig) --cflags-only-I $(PkgConfigPackages))
-PkgConfigLibrarySearchFlags := $(shell type $(PkgConfig) >/dev/null 2>&1 && $(PkgConfig) --libs-only-L $(PkgConfigPackages))
+$(call ExpandOnce,PkgConfigIncludeSearchFlags,$$(shell type $$(PkgConfig) >/dev/null 2>&1 && $$(PkgConfig) --cflags-only-I $$(PkgConfigPackages)))
+$(call ExpandOnce,PkgConfigLibrarySearchFlags,$$(shell type $$(PkgConfig) >/dev/null 2>&1 && $$(PkgConfig) --libs-only-L $$(PkgConfigPackages)))
 
 IncludeSearchFlags = $(PkgConfigIncludeSearchFlags) $(IncludeSearchFlagsExtra)
 LibrarySearchFlags = $(PkgConfigLibrarySearchFlags) $(LibrarySearchFlagsExtra)

@@ -86,8 +86,8 @@ PkgConfigPackages := sdl2 glew
 PkgConfigIncludeSearchFlags := $(shell type $(PkgConfig) >/dev/null 2>&1 && $(PkgConfig) --cflags-only-I $(PkgConfigPackages))
 PkgConfigLibrarySearchFlags := $(shell type $(PkgConfig) >/dev/null 2>&1 && $(PkgConfig) --libs-only-L $(PkgConfigPackages))
 
-IncludeSearchFlags := $(PkgConfigIncludeSearchFlags) $(IncludeSearchFlagsExtra)
-LibrarySearchFlags := $(PkgConfigLibrarySearchFlags) $(LibrarySearchFlagsExtra)
+IncludeSearchFlags = $(PkgConfigIncludeSearchFlags) $(IncludeSearchFlagsExtra)
+LibrarySearchFlags = $(PkgConfigLibrarySearchFlags) $(LibrarySearchFlagsExtra)
 
 Linux_OpenGL_LIBS := -lGLEW -lGL
 Darwin_OpenGL_LIBS := -lGLEW -framework OpenGL
@@ -96,10 +96,10 @@ OpenGL_LIBS := $($(TARGET_OS)_OpenGL_LIBS)
 
 SDL_LIBS := -lSDL2_image -lSDL2_mixer -lSDL2_ttf -lSDL2
 
-CPPFLAGS := $(IncludeSearchFlags) $(SpecialPreprocessorFlags) $(CPPFLAGS_EXTRA)
+CPPFLAGS = $(IncludeSearchFlags) $(SpecialPreprocessorFlags) $(CPPFLAGS_EXTRA)
 CXXFLAGS_WARN := $(WarnFlags) $(SpecialWarnFlags) $(WARN_EXTRA)
 CXXFLAGS := $(CXXFLAGS_EXTRA) $(CONFIG_CXX_FLAGS) -std=c++23 $(CXXFLAGS_WARN)
-LDFLAGS := $(LibrarySearchFlags) $(LDFLAGS_EXTRA)
+LDFLAGS = $(LibrarySearchFlags) $(LDFLAGS_EXTRA)
 LDLIBS := $(LDLIBS_EXTRA) -lstdc++ $(SDL_LIBS) $(OpenGL_LIBS)
 
 PROJECT_FLAGS = $(CPPFLAGS) $(CXXFLAGS)
@@ -125,8 +125,8 @@ TESTOUTPUT := $(BUILDDIRPREFIX)test/test$(ExeSuffix)
 TESTSRCS := $(shell find $(TESTDIR) -name '*.cpp')
 TESTOBJS := $(patsubst $(TESTDIR)/%.cpp,$(TESTINTDIR)/%.o,$(TESTSRCS))
 
-TESTCPPFLAGS := $(CPPFLAGS) -I./
-TESTLDFLAGS := $(LDFLAGS)
+TESTCPPFLAGS = $(CPPFLAGS) -I./
+TESTLDFLAGS = $(LDFLAGS)
 TESTLIBS := -lgmock_main -lgmock -lgtest -lpthread $(LDLIBS)
 
 TESTPROJECT_FLAGS = $(TESTCPPFLAGS) $(CXXFLAGS)

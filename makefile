@@ -59,6 +59,9 @@ WindowsExeSuffix := .exe
 WindowsRunPrefix := wine
 WindowsRunSuffixUnitTest := --gtest_color=yes > >(cat)
 
+DarwinPkgConfigWithPathFlags = --with-path="$(shell brew --prefix readline)/lib/pkgconfig"
+PkgConfigWithPathFlags := $($(TARGET_OS)PkgConfigWithPathFlags)
+
 DarwinIncludeSearchFlagsExtra = -isystem$(shell brew --prefix)/include
 
 IncludeSearchFlagsExtra := $($(TARGET_OS)IncludeSearchFlagsExtra)
@@ -85,9 +88,9 @@ OUTPUT_LINK := $(BINDIR)/libnas2d.a
 SRCS := $(shell find $(SRCDIR) -name '*.cpp')
 OBJS := $(patsubst $(SRCDIR)/%.cpp,$(INTDIR)/%.o,$(SRCS))
 
-PkgConfigPackages := sdl2 glew
-$(call ExpandOnce,PkgConfigIncludeSearchFlags,$$(shell $$(PkgConfig) --cflags-only-I $$(PkgConfigPackages)))
-$(call ExpandOnce,PkgConfigLibrarySearchFlags,$$(shell $$(PkgConfig) --libs-only-L $$(PkgConfigPackages)))
+PkgConfigPackages := sdl2 SDL2_mixer SDL2_image SDL2_ttf glew
+$(call ExpandOnce,PkgConfigIncludeSearchFlags,$$(shell $$(PkgConfig) $$(PkgConfigWithPathFlags) --cflags-only-I $$(PkgConfigPackages)))
+$(call ExpandOnce,PkgConfigLibrarySearchFlags,$$(shell $$(PkgConfig) $$(PkgConfigWithPathFlags) --libs-only-L $$(PkgConfigPackages)))
 
 IncludeSearchFlags = $(PkgConfigIncludeSearchFlags) $(IncludeSearchFlagsExtra)
 LibrarySearchFlags = $(PkgConfigLibrarySearchFlags) $(LibrarySearchFlagsExtra)

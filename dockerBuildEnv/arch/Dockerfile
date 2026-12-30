@@ -8,6 +8,7 @@ RUN \
   pacman --sync --refresh --noconfirm \
     gcc \
     make \
+    pkgconf \
     git \
     ca-certificates \
     gtest

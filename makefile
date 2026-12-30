@@ -59,9 +59,9 @@ WindowsExeSuffix := .exe
 WindowsRunPrefix := wine
 WindowsRunSuffixUnitTest := --gtest_color=yes > >(cat)
 
-DarwinIncludeSearchFlags = -isystem$(shell brew --prefix)/include
+DarwinIncludeSearchFlagsExtra = -isystem$(shell brew --prefix)/include
 
-IncludeSearchFlags := $($(TARGET_OS)IncludeSearchFlags)
+IncludeSearchFlagsExtra := $($(TARGET_OS)IncludeSearchFlagsExtra)
 SpecialPreprocessorFlags := -DGLEW_NO_GLU $($(TARGET_OS)SpecialPreprocessorFlags)
 SpecialWarnFlags := $($(TARGET_OS)SpecialWarnFlags)
 ExeSuffix := $($(TARGET_OS)ExeSuffix)
@@ -70,6 +70,9 @@ RunSuffixUnitTest := $($(TARGET_OS)RunSuffixUnitTest)
 
 ROOTBUILDDIR := .build
 BUILDDIRPREFIX := $(ROOTBUILDDIR)/$(TARGET_OS)/$(TARGET_PLATFORM)/$(Toolchain)/$(CONFIG)/
+
+# Generic expand once on first use variable support
+ExpandOnce = $(eval $(1) = $(value 2))$(eval $(1) = $$(eval $(1) := $(value $(1)))$$($(1)))
 
 
 ## NAS2D project ##
@@ -83,8 +86,11 @@ SRCS := $(shell find $(SRCDIR) -name '*.cpp')
 OBJS := $(patsubst $(SRCDIR)/%.cpp,$(INTDIR)/%.o,$(SRCS))
 
 PkgConfigPackages := sdl2 glew
-IncludeSearchFlags := $(shell type $(PkgConfig) >/dev/null 2>&1 && $(PkgConfig) --cflags-only-I $(PkgConfigPackages)) $(IncludeSearchFlags)
-LibrarySearchFlags := $(shell type $(PkgConfig) >/dev/null 2>&1 && $(PkgConfig) --libs-only-L $(PkgConfigPackages))
+$(call ExpandOnce,PkgConfigIncludeSearchFlags,$$(shell type $$(PkgConfig) >/dev/null 2>&1 && $$(PkgConfig) --cflags-only-I $$(PkgConfigPackages)))
+$(call ExpandOnce,PkgConfigLibrarySearchFlags,$$(shell type $$(PkgConfig) >/dev/null 2>&1 && $$(PkgConfig) --libs-only-L $$(PkgConfigPackages)))
+
+IncludeSearchFlags = $(PkgConfigIncludeSearchFlags) $(IncludeSearchFlagsExtra)
+LibrarySearchFlags = $(PkgConfigLibrarySearchFlags) $(LibrarySearchFlagsExtra)
 
 Linux_OpenGL_LIBS := -lGLEW -lGL
 Darwin_OpenGL_LIBS := -lGLEW -framework OpenGL
@@ -93,10 +99,10 @@ OpenGL_LIBS := $($(TARGET_OS)_OpenGL_LIBS)
 
 SDL_LIBS := -lSDL2_image -lSDL2_mixer -lSDL2_ttf -lSDL2
 
-CPPFLAGS := $(IncludeSearchFlags) $(SpecialPreprocessorFlags) $(CPPFLAGS_EXTRA)
+CPPFLAGS = $(IncludeSearchFlags) $(SpecialPreprocessorFlags) $(CPPFLAGS_EXTRA)
 CXXFLAGS_WARN := $(WarnFlags) $(SpecialWarnFlags) $(WARN_EXTRA)
 CXXFLAGS := $(CXXFLAGS_EXTRA) $(CONFIG_CXX_FLAGS) -std=c++23 $(CXXFLAGS_WARN)
-LDFLAGS := $(LibrarySearchFlags) $(LDFLAGS_EXTRA)
+LDFLAGS = $(LibrarySearchFlags) $(LDFLAGS_EXTRA)
 LDLIBS := $(LDLIBS_EXTRA) -lstdc++ $(SDL_LIBS) $(OpenGL_LIBS)
 
 PROJECT_FLAGS = $(CPPFLAGS) $(CXXFLAGS)
@@ -122,8 +128,8 @@ TESTOUTPUT := $(BUILDDIRPREFIX)test/test$(ExeSuffix)
 TESTSRCS := $(shell find $(TESTDIR) -name '*.cpp')
 TESTOBJS := $(patsubst $(TESTDIR)/%.cpp,$(TESTINTDIR)/%.o,$(TESTSRCS))
 
-TESTCPPFLAGS := $(CPPFLAGS) -I./
-TESTLDFLAGS := $(LDFLAGS)
+TESTCPPFLAGS = $(CPPFLAGS) -I./
+TESTLDFLAGS = $(LDFLAGS)
 TESTLIBS := -lgmock_main -lgmock -lgtest -lpthread $(LDLIBS)
 
 TESTPROJECT_FLAGS = $(TESTCPPFLAGS) $(CXXFLAGS)

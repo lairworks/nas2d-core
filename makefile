@@ -83,8 +83,11 @@ SRCS := $(shell find $(SRCDIR) -name '*.cpp')
 OBJS := $(patsubst $(SRCDIR)/%.cpp,$(INTDIR)/%.o,$(SRCS))
 
 PkgConfigPackages := sdl2 glew
-IncludeSearchFlags := $(shell type $(PkgConfig) >/dev/null 2>&1 && $(PkgConfig) --cflags-only-I $(PkgConfigPackages)) $(IncludeSearchFlagsExtra)
-LibrarySearchFlags := $(shell type $(PkgConfig) >/dev/null 2>&1 && $(PkgConfig) --libs-only-L $(PkgConfigPackages))
+PkgConfigIncludeSearchFlags := $(shell type $(PkgConfig) >/dev/null 2>&1 && $(PkgConfig) --cflags-only-I $(PkgConfigPackages))
+PkgConfigLibrarySearchFlags := $(shell type $(PkgConfig) >/dev/null 2>&1 && $(PkgConfig) --libs-only-L $(PkgConfigPackages))
+
+IncludeSearchFlags := $(PkgConfigIncludeSearchFlags) $(IncludeSearchFlagsExtra)
+LibrarySearchFlags := $(PkgConfigLibrarySearchFlags) $(LibrarySearchFlagsExtra)
 
 Linux_OpenGL_LIBS := -lGLEW -lGL
 Darwin_OpenGL_LIBS := -lGLEW -framework OpenGL

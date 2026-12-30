@@ -71,6 +71,9 @@ RunSuffixUnitTest := $($(TARGET_OS)RunSuffixUnitTest)
 ROOTBUILDDIR := .build
 BUILDDIRPREFIX := $(ROOTBUILDDIR)/$(TARGET_OS)/$(TARGET_PLATFORM)/$(Toolchain)/$(CONFIG)/
 
+# Generic expand once on first use variable support
+ExpandOnce = $(eval $(1) = $(value 2))$(eval $(1) = $$(eval $(1) := $(value $(1)))$$($(1)))
+
 
 ## NAS2D project ##
 

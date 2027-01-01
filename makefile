@@ -59,7 +59,7 @@ WindowsExeSuffix := .exe
 WindowsRunPrefix := wine
 WindowsRunSuffixUnitTest := --gtest_color=yes > >(cat)
 
-DarwinPkgConfigWithPathFlags = --with-path="$(shell brew --prefix readline)/lib/pkgconfig"
+#DarwinPkgConfigWithPathFlags = --with-path="$(shell brew --prefix readline)/lib/pkgconfig"
 PkgConfigWithPathFlags := $($(TARGET_OS)PkgConfigWithPathFlags)
 
 DarwinIncludeSearchFlagsExtra = -isystem $(shell brew --prefix)/include

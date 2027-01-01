@@ -60,10 +60,9 @@ WindowsRunPrefix := wine
 WindowsRunSuffixUnitTest := --gtest_color=yes > >(cat)
 
 #DarwinPkgConfigWithPathFlags = --with-path="$(shell brew --prefix readline)/lib/pkgconfig"
-PkgConfigWithPathFlags := $($(TARGET_OS)PkgConfigWithPathFlags)
-
 #DarwinIncludeSearchFlagsExtra = -isystem $(shell brew --prefix)/include
 
+PkgConfigWithPathFlags := $($(TARGET_OS)PkgConfigWithPathFlags)
 IncludeSearchFlagsExtra := $($(TARGET_OS)IncludeSearchFlagsExtra)
 SpecialPreprocessorFlags := -DGLEW_NO_GLU $($(TARGET_OS)SpecialPreprocessorFlags)
 SpecialWarnFlags := $($(TARGET_OS)SpecialWarnFlags)

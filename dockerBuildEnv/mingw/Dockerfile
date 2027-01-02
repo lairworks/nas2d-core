@@ -124,7 +124,7 @@ RUN \
     wine=10.0~repack-12ubuntu1
 
 ENV \
-  CPLUS_INCLUDE_PATH="${LOCAL_PACKAGE_PATH}include/" \
+  CPLUS_INCLUDE_PATH="${LOCAL_PACKAGE_PATH}include" \
   WINEPATH="${LOCAL_PACKAGE_PATH}bin/;${GCC_RUNTIME_PATH}"
 
 # Install SDL libraries from binary packages
